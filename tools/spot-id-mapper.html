@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spot ID Auto Mapping Tool</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+    <!-- Required Library from Original -> SheetJS for Excel Download -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        .tool-container {
+            max-width: 800px;
+            margin: 4rem auto;
+            padding: 2rem;
+            background: var(--clr-bg-card);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            backdrop-filter: var(--glass-blur);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--clr-text-muted);
+            text-decoration: none;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            transition: var(--transition-fast);
+        }
+
+        .back-link:hover {
+            color: var(--clr-primary);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--clr-text-main);
+        }
+
+        input[type="file"],
+        input[type="number"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-sm);
+            color: var(--clr-text-main);
+            font-family: var(--font-body);
+            transition: var(--transition-fast);
+        }
+
+        input[type="file"]::file-selector-button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--clr-border);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            color: var(--clr-text-main);
+            margin-right: 1rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background: var(--clr-primary-glow);
+            border-color: var(--clr-primary);
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--clr-primary);
+            box-shadow: 0 0 0 2px var(--clr-primary-glow);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-body);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--clr-primary), #6d28d9);
+            color: white;
+            box-shadow: 0 4px 15px var(--clr-primary-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--clr-primary-glow);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        #status {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--clr-border);
+            font-family: monospace;
+            color: var(--clr-accent);
+            white-space: pre-wrap;
+            min-height: 3rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-elements">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <main class="container">
+        <div class="tool-container">
+            <a href="../index.html" class="back-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Back to Tools Hub
+            </a>
+
+            <h1 class="text-gradient">Spot ID Auto Mapping</h1>
+            <p class="hero-subtitle" style="margin-bottom: 2rem; font-size: 1rem; text-align: left;">Map incorrect CSV
+                Spot IDs to the correct verified CSV IDs using 3D spatial tolerance mapping.</p>
+
+            <div class="input-group">
+                <label for="oldFile">Upload OLD CSV (wrong IDs)</label>
+                <input id="oldFile" type="file" accept=".csv">
+            </div>
+
+            <div class="input-group">
+                <label for="newFile">Upload NEW CSV (correct IDs)</label>
+                <input id="newFile" type="file" accept=".csv">
+            </div>
+
+            <div class="input-group">
+                <label for="tolerance">Tolerance (mm)</label>
+                <input id="tolerance" type="number" value="3" step="any">
+            </div>
+
+            <div class="button-group">
+                <button onclick="processFiles()" class="btn-primary">Map Spots</button>
+                <button onclick="downloadExcel()" class="btn-success">Download Excel</button>
+            </div>
+
+            <pre id="status"></pre>
+        </div>
+    </main>
+
+    <script>
+        let resultData = [];
+        let oldData = [];
+        let newData = [];
+
+        function parseCSV(text) {
+            // auto-detect delimiter , or ;
+            const firstLine = text.split(/\r?\n/)[0];
+            const delim = (firstLine.includes(';') && !firstLine.includes(',')) ? ';' : ',';
+            const rows = text.trim().split(/\r?\n/).map(r => r.split(delim).map(c => c.trim()));
+            if (rows.length < 2) throw new Error('CSV has no data');
+            const header = rows[0].map(h => h.toLowerCase());
+            const idxId = header.findIndex(h => h.includes('id') || h.includes('spot'));
+            const idxX = header.findIndex(h => h === 'x' || h.includes('x('));
+            const idxY = header.findIndex(h => h === 'y' || h.includes('y('));
+            const idxZ = header.findIndex(h => h === 'z' || h.includes('z('));
+            if (idxId < 0 || idxX < 0 || idxY < 0 || idxZ < 0) throw new Error('Header must contain ID, X, Y, Z coordinates');
+            return rows.slice(1)
+                .filter(r => r.length > Math.max(idxId, idxX, idxY, idxZ))
+                .map(r => ({ id: r[idxId], x: parseFloat(r[idxX]), y: parseFloat(r[idxY]), z: parseFloat(r[idxZ]) }))
+                .filter(p => !Number.isNaN(p.x) && !Number.isNaN(p.y) && !Number.isNaN(p.z));
+        }
+
+        function distance(a, b) {
+            return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2);
+        }
+
+        function readFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = e => reject(new Error('Failed to read file'));
+                reader.readAsText(file);
+            });
+        }
+
+        async function processFiles() {
+            try {
+                document.getElementById('status').textContent = 'Processing...';
+
+                const oldFile = document.getElementById('oldFile').files[0];
+                const newFile = document.getElementById('newFile').files[0];
+                const tol = parseFloat(document.getElementById('tolerance').value);
+
+                if (!oldFile || !newFile) {
+                    alert('Please upload both CSV files before mapping.');
+                    document.getElementById('status').textContent = 'Error: Missing files.';
+                    return;
+                }
+
+                oldData = parseCSV(await readFile(oldFile));
+                newData = parseCSV(await readFile(newFile));
+
+                resultData = [];
+                let matched = 0;
+                const usedNewIds = new Set();
+
+                for (const oldPt of oldData) {
+                    let best = null; let min = Infinity;
+                    let second = null; let secondMin = Infinity;
+
+                    for (const newPt of newData) {
+                        const d = distance(oldPt, newPt);
+                        if (d < min) { second = best; secondMin = min; min = d; best = newPt; }
+                        else if (d < secondMin) { second = newPt; secondMin = d; }
+                    }
+
+                    if (best && usedNewIds.has(best.id) && second) {
+                        best = second; min = secondMin;
+                    }
+
+                    if (best) {
+                        usedNewIds.add(best.id);
+                        resultData.push({
+                            OldID: oldPt.id,
+                            OldX: oldPt.x, OldY: oldPt.y, OldZ: oldPt.z,
+                            NewID: best.id,
+                            NewX: best.x, NewY: best.y, NewZ: best.z,
+                            Distance: min,
+                            Status: (min <= tol) ? 'OK' : (min <= tol + 1 ? 'YET TO VERIFY' : 'CHECK')
+                        });
+                        if (min <= tol) matched++;
+                    }
+                }
+
+                // extra new spots
+                for (const newPt of newData) {
+                    if (!usedNewIds.has(newPt.id)) {
+                        resultData.push({
+                            OldID: '', OldX: '', OldY: '', OldZ: '',
+                            NewID: newPt.id,
+                            NewX: newPt.x, NewY: newPt.y, NewZ: newPt.z,
+                            Distance: '',
+                            Status: 'NO MATCH WITH OLD CSV'
+                        });
+                    }
+                }
+
+                document.getElementById('status').textContent = `Successfully mapped ${matched} / ${oldData.length} spots!`;
+            }
+            catch (e) {
+                document.getElementById('status').textContent = 'Error: ' + e.message;
+                console.error(e);
+            }
+        }
+
+        function downloadExcel() {
+            if (resultData.length === 0) {
+                alert('Please run the mapping first to generate results.');
+                return;
+            }
+            const ws = XLSX.utils.json_to_sheet(resultData);
+            let range = XLSX.utils.decode_range(ws['!ref']);
+
+            // duplicate NEW XYZ with different IDs -> RED
+            const coordMap = {};
+            for (let r = 2; r <= range.e.r + 1; r++) {
+                const x = ws[`F${r}`]?.v;
+                const y = ws[`G${r}`]?.v;
+                const z = ws[`H${r}`]?.v;
+                const id = ws[`E${r}`]?.v;
+                if (x === undefined || x === '') continue;
+                const key = `${x}|${y}|${z}`;
+                if (!coordMap[key]) coordMap[key] = [];
+                coordMap[key].push({ row: r, id });
+            }
+            Object.values(coordMap).forEach(list => {
+                const ids = new Set(list.map(o => o.id));
+                if (list.length > 1 && ids.size > 1) {
+                    list.forEach(o => {
+                        const r = o.row;
+                        ws[`J${r}`] = { v: 'NEED TO CHECK' };
+                        ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'].forEach(col => {
+                            const addr = `${col}${r}`;
+                            if (!ws[addr]) ws[addr] = { v: '' };
+                            ws[addr].s = { fill: { patternType: 'solid', fgColor: { rgb: 'FFFF9999' } } };
+                        });
+                    });
+                }
+            });
+
+            // verification formula
+            ws['K1'] = { v: 'ExcelDistance' };
+            for (let r = 2; r <= range.e.r + 1; r++) {
+                if (ws[`B${r}`] && ws[`F${r}`] && ws[`B${r}`].v !== '') {
+                    ws[`K${r}`] = { f: `SQRT((B${r}-F${r})^2+(C${r}-G${r})^2+(D${r}-H${r})^2)` };
+                }
+            }
+            range.e.c = 10;
+            ws['!ref'] = XLSX.utils.encode_range(range);
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'MappedSpots');
+            XLSX.writeFile(wb, 'Mapped_Spots.xlsx');
+        }
+    </script>
+</body>
+
+</html>

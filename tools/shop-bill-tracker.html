@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Bill Tracker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--clr-text-muted);
+            text-decoration: none;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            transition: var(--transition-fast);
+        }
+
+        .back-link:hover {
+            color: var(--clr-primary);
+        }
+
+        /* Layout */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--clr-bg-card);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            backdrop-filter: var(--glass-blur);
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--clr-text-main);
+        }
+
+        .panel-title.green {
+            color: #10b981;
+        }
+
+        .panel-title.red {
+            color: #ef4444;
+        }
+
+        /* Forms */
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--clr-text-muted);
+            font-weight: 600;
+        }
+
+        input[type="date"],
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-sm);
+            color: var(--clr-text-main);
+            font-family: var(--font-body);
+            transition: var(--transition-fast);
+            color-scheme: dark;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--clr-primary);
+            box-shadow: 0 0 0 2px var(--clr-primary-glow);
+        }
+
+        /* Buttons */
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-body);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-normal);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--clr-primary), #6d28d9);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px var(--clr-primary-glow);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--clr-text-main);
+            border: 1px solid var(--clr-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ef4444;
+        }
+
+        /* Summary Grid */
+        #summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .summary-card .name {
+            font-size: 0.75rem;
+            color: var(--clr-text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .summary-card .amount {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--clr-text-main);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 1rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--clr-text-muted);
+            border-bottom: 1px solid var(--clr-border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-full);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .badge.red {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .badge.gray {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--clr-text-muted);
+        }
+
+        .amount-highlight {
+            background: var(--clr-primary-glow);
+            color: var(--clr-text-main);
+            padding: 0.3rem 0.8rem;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: var(--clr-bg);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            width: 95%;
+            max-width: 450px;
+            position: relative;
+            z-index: 51;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: transparent;
+            color: var(--clr-text-muted);
+            font-size: 1.5rem;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+
+        .close-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .name-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Absences list */
+        .absence-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-elements">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-overlay" onclick="toggleSettings()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Settings</h2>
+                <button onclick="toggleSettings()" class="close-btn">&times;</button>
+            </div>
+            <div id="nameInputList" style="max-height: 40vh; overflow-y: auto; margin-bottom: 1.5rem;"></div>
+            <button onclick="addPersonField()" class="btn-secondary" style="width: 100%; margin-bottom: 1rem;">+ Add
+                Roommate</button>
+            <button onclick="saveNames()" class="btn-primary" style="width: 100%;">Save & Close</button>
+        </div>
+    </div>
+
+    <main class="container" style="padding-top: 2rem;">
+        <a href="../index.html" class="back-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Back to Tools Hub
+        </a>
+
+        <div class="app-header">
+            <h1 class="text-gradient">Shop Bill Tracker</h1>
+            <button onclick="toggleSettings()" class="btn-secondary">⚙️ Settings</button>
+        </div>
+
+        <div class="app-grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Summary -->
+                <div id="summary"></div>
+
+                <!-- Add Bill -->
+                <div class="panel">
+                    <h2 class="panel-title green">💰 Add New Bill</h2>
+                    <div class="input-group">
+                        <label>Date (Arrows ↑↓)</label>
+                        <input type="date" id="expDate">
+                    </div>
+                    <div class="input-group">
+                        <label>Total Amount (₹)</label>
+                        <input type="number" id="expAmount" inputmode="decimal" placeholder="0.00"
+                            style="font-size: 1.5rem; font-weight: bold; color: var(--clr-accent);">
+                    </div>
+                    <button onclick="addExpense()" class="btn-primary" style="width: 100%; margin-top: 1rem;">Add to
+                        Records</button>
+                </div>
+
+                <!-- Mark Absence -->
+                <div class="panel">
+                    <h2 class="panel-title red">🚫 Mark Absence</h2>
+                    <div class="input-group">
+                        <select id="absentPersonSelect"></select>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <input type="date" id="absStart" title="Start Date">
+                        <input type="date" id="absEnd" title="End Date">
+                    </div>
+                    <button onclick="addAbsence()" class="btn-danger" style="width: 100%;">Mark Away</button>
+
+                    <div id="absenceList" style="margin-top: 1.5rem;"></div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <div class="panel" style="padding: 0; overflow: hidden;">
+                    <div
+                        style="padding: 1.5rem; border-bottom: 1px solid var(--clr-border); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2);">
+                        <h3
+                            style="font-size: 0.9rem; text-transform: uppercase; color: var(--clr-text-muted); letter-spacing: 0.05em;">
+                            History</h3>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <span id="grandTotal" style="font-weight: 700;">Total: ₹0</span>
+                            <button onclick="clearData()"
+                                style="padding: 0.3rem 0.8rem; font-size: 0.75rem; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3);">RESET</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Each Pays</th>
+                                    <th style="text-align: right;">Total Bill</th>
+                                    <th style="text-align: center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenseTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let config = JSON.parse(localStorage.getItem('roomConfig')) || { names: ["ALBIN", "MISHAL", "JINU", "JHARANA"] };
+        let absences = JSON.parse(localStorage.getItem('roomAbsences')) || [];
+        let expenses = JSON.parse(localStorage.getItem('roomExpenses')) || [];
+
+        document.getElementById('expDate').valueAsDate = new Date();
+
+        function shiftDate(direction) {
+            const dateInput = document.getElementById('expDate');
+            let date = new Date(dateInput.value);
+            if (isNaN(date.getTime())) date = new Date();
+            date.setDate(date.getDate() + direction);
+            dateInput.valueAsDate = date;
+        }
+
+        [document.getElementById('expDate'), document.getElementById('expAmount')].forEach(el => {
+            el.addEventListener('keydown', (e) => {
+                if (e.key === "ArrowUp") { e.preventDefault(); shiftDate(1); }
+                if (e.key === "ArrowDown") { e.preventDefault(); shiftDate(-1); }
+                if (e.key === "Enter" && el.id === "expAmount") { e.preventDefault(); addExpense(); }
+            });
+        });
+
+        function toggleSettings() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.toggle('active');
+            if (modal.classList.contains('active')) renderNameFields();
+        }
+
+        function renderNameFields() {
+            document.getElementById('nameInputList').innerHTML = config.names.map((name, i) => `
+                <div class="name-row">
+                    <input type="text" value="${name}" class="roommate-name-input" style="text-transform: uppercase;">
+                    <button onclick="removeNameField(${i})" class="btn-icon" style="color: #ef4444; border: 1px solid var(--clr-border);">✕</button>
+                </div>`).join('');
+        }
+
+        function addPersonField() { config.names.push(`NEW USER`); renderNameFields(); }
+        function removeNameField(index) { config.names.splice(index, 1); renderNameFields(); }
+
+        function saveNames() {
+            config.names = Array.from(document.querySelectorAll('.roommate-name-input')).map(inp => inp.value.trim().toUpperCase() || "USER");
+            localStorage.setItem('roomConfig', JSON.stringify(config));
+            toggleSettings();
+            render();
+        }
+
+        function addAbsence() {
+            const name = document.getElementById('absentPersonSelect').value;
+            const start = document.getElementById('absStart').value;
+            const end = document.getElementById('absEnd').value;
+            if (!start || !end) return;
+            absences.push({ name, start, end });
+            saveAndRender();
+        }
+
+        function addExpense() {
+            const date = document.getElementById('expDate').value;
+            const amount = parseFloat(document.getElementById('expAmount').value);
+            if (!date || isNaN(amount) || amount <= 0) return;
+            expenses.push({ id: Date.now(), date, amount });
+            document.getElementById('expAmount').value = '';
+            document.getElementById('expAmount').focus();
+            saveAndRender();
+        }
+
+        function deleteExpense(id) { if (confirm("Remove this entry?")) { expenses = expenses.filter(e => e.id !== id); saveAndRender(); } }
+        function saveAndRender() { localStorage.setItem('roomAbsences', JSON.stringify(absences)); localStorage.setItem('roomExpenses', JSON.stringify(expenses)); render(); }
+        function clearData() { if (confirm("Erase all history?")) { localStorage.clear(); absences = []; expenses = []; render(); } }
+
+        function render() {
+            document.getElementById('absentPersonSelect').innerHTML = config.names.map(n => `<option value="${n}">${n}</option>`).join('');
+            const summaryDiv = document.getElementById('summary');
+            const expTable = document.getElementById('expenseTableBody');
+            const absList = document.getElementById('absenceList');
+            let totals = {}; let fullGrandTotal = 0;
+            config.names.forEach(n => totals[n] = 0);
+
+            // ASCENDING SORT
+            const sorted = [...expenses].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            expTable.innerHTML = sorted.map((exp) => {
+                let present = []; let absent = [];
+                config.names.forEach(n => {
+                    const isAway = absences.some(abs => abs.name === n && exp.date >= abs.start && exp.date <= abs.end);
+                    if (isAway) absent.push(n); else present.push(n);
+                });
+                const share = present.length > 0 ? exp.amount / present.length : 0;
+                present.forEach(p => totals[p] += share);
+                fullGrandTotal += exp.amount;
+
+                return `
+                    <tr>
+                        <td style="color: var(--clr-text-muted); font-weight: 500;">${exp.date}</td>
+                        <td>
+                            ${absent.length > 0 ? `<span class="badge red">Away: ${absent.join(',')}</span>` : `<span class="badge gray">All Present</span>`}
+                        </td>
+                        <td style="text-align: right;">
+                            <span class="amount-highlight">₹${share.toFixed(2)}</span>
+                        </td>
+                        <td style="text-align: right; font-family: monospace; font-size: 1.1rem; font-weight: bold;">
+                            ₹${exp.amount.toFixed(2)}
+                        </td>
+                        <td style="text-align: center;">
+                            <button onclick="deleteExpense(${exp.id})" class="btn-icon" style="color: var(--clr-text-muted);">✕</button>
+                        </td>
+                    </tr>`;
+            }).join('');
+
+            document.getElementById('grandTotal').innerText = `Total: ₹${fullGrandTotal.toFixed(2)}`;
+
+            absList.innerHTML = absences.map((abs, i) => `
+                <div class="absence-item">
+                    <div>
+                        <div style="color: #fca5a5; font-weight: bold; font-size: 0.9rem;">${abs.name}</div>
+                        <div style="font-size: 0.7rem; color: #f87171; opacity: 0.8;">${abs.start} to ${abs.end}</div>
+                    </div>
+                    <button onclick="absences.splice(${i},1); saveAndRender()" class="btn-icon" style="color: #fca5a5; padding: 0.2rem;">✕</button>
+                </div>`).join('');
+
+            summaryDiv.innerHTML = config.names.map(n => `
+                <div class="summary-card">
+                    <div class="name">${n}</div>
+                    <div class="amount">₹${(totals[n] || 0).toFixed(2)}</div>
+                </div>`).join('');
+        }
+
+        render();
+    </script>
+</body>
+
+</html>

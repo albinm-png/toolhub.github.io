@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to PPT Converter</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+
+    <!-- PptxGenJS (Removed as we now use Cloud API) -->
+
+    <!-- FileSaver.js to handle file:// downloads correctly -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <style>
+        .tool-container {
+            max-width: 700px;
+            margin: 4rem auto;
+            padding: 2.5rem;
+            background: var(--clr-bg-card);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            backdrop-filter: var(--glass-blur);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--clr-text-muted);
+            text-decoration: none;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            transition: var(--transition-fast);
+            align-self: flex-start;
+        }
+
+        .back-link:hover {
+            color: var(--clr-primary);
+        }
+
+        .upload-area {
+            border: 2px dashed var(--clr-border);
+            border-radius: var(--radius-md);
+            padding: 3rem 2rem;
+            margin-bottom: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            transition: var(--transition-normal);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--clr-primary);
+            background: var(--clr-primary-glow);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--clr-primary);
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            color: var(--clr-text-main);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-subtext {
+            font-size: 0.9rem;
+            color: var(--clr-text-muted);
+        }
+
+        #fileInput {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-info {
+            display: none;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--clr-border);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            text-align: left;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: var(--clr-text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: linear-gradient(135deg, var(--clr-primary), #6d28d9);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            box-shadow: 0 4px 15px var(--clr-primary-glow);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--clr-primary-glow);
+        }
+
+        .btn-primary:disabled {
+            background: var(--clr-border);
+            color: var(--clr-text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .progress-container {
+            display: none;
+            margin-top: 1.5rem;
+            text-align: left;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--clr-text-muted);
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--clr-primary), var(--clr-accent));
+            border-radius: var(--radius-full);
+            transition: width 0.3s ease;
+        }
+
+        #statusMsg {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #10b981;
+            font-weight: 500;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-elements">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <main class="container" style="display: flex; flex-direction: column; align-items: center;">
+        <div class="tool-container" style="width: 100%;">
+            <a href="../index.html" class="back-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Back to Tools Hub
+            </a>
+
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                <h1 class="text-gradient hover-lift" style="margin: 0;">PDF to PPT Converter</h1>
+                <button onclick="openSettings()" class="btn-primary"
+                    style="width: auto; padding: 0.5rem 1rem; font-size: 0.9rem; background: rgba(255,255,255,0.1); box-shadow: none;">⚙️
+                    API Settings</button>
+            </div>
+
+            <p class="hero-subtitle">Convert your PDF presentations into <b>fully editable</b> PowerPoint slides using
+                cloud processing.</p>
+
+            <div class="upload-area" id="dropZone">
+                <input type="file" id="fileInput" accept="application/pdf">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">Click to upload or drag & drop</div>
+                <div class="upload-subtext">Optimized for PDF slides (max ~50 pages recommended)</div>
+            </div>
+
+            <div class="file-info" id="fileInfo">
+                <div class="file-name">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="var(--clr-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span id="fileNameText">document.pdf</span>
+                </div>
+                <div style="font-size: 0.8rem; color: var(--clr-text-muted); margin-left: 1.6rem; margin-top: 0.2rem;"
+                    id="fileSizeText">2.4 MB</div>
+            </div>
+
+            <button id="convertBtn" class="btn-primary" disabled>
+                Convert to PowerPoint
+            </button>
+
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-text">
+                    <span id="progressLabel">Initializing...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div id="statusMsg">Conversion complete! Download starting...</div>
+        </div>
+    </main>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileNameText = document.getElementById('fileNameText');
+        const fileSizeText = document.getElementById('fileSizeText');
+        const convertBtn = document.getElementById('convertBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressLabel = document.getElementById('progressLabel');
+        const progressPercent = document.getElementById('progressPercent');
+        const progressFill = document.getElementById('progressFill');
+        const statusMsg = document.getElementById('statusMsg');
+
+        let selectedFile = null;
+
+        // API Key Management
+        function getApiKey() {
+            return localStorage.getItem('convertapi_secret') || '';
+        }
+
+        function openSettings() {
+            const currentKey = getApiKey();
+            const message = "ConvertAPI Settings\n\nTo extract editable text and shapes, this tool uses ConvertAPI's cloud processing. You get 250 free conversions when you sign up at convertapi.com.\n\nPlease enter your ConvertAPI Secret Key below:";
+
+            const newKey = prompt(message, currentKey);
+
+            if (newKey !== null) {
+                const trimmedKey = newKey.trim();
+                if (trimmedKey) {
+                    localStorage.setItem('convertapi_secret', trimmedKey);
+                    alert("Settings Saved! Your API Key has been stored locally.");
+                } else if (trimmedKey === "") {
+                    localStorage.removeItem('convertapi_secret');
+                    alert("API Key cleared.");
+                }
+            }
+        }
+
+        // File Drag & Drop Handlers
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            if (dt.files && dt.files.length > 0) {
+                handleFile(dt.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (file.type !== 'application/pdf') {
+                alert('Please upload a valid PDF file.');
+                return;
+            }
+            selectedFile = file;
+            fileNameText.textContent = file.name;
+            fileSizeText.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+            fileInfo.style.display = 'block';
+            convertBtn.disabled = false;
+
+            // Reset UI
+            progressContainer.style.display = 'none';
+            statusMsg.style.display = 'none';
+            progressFill.style.width = '0%';
+        }
+
+        function updateProgress(percent, label) {
+            progressContainer.style.display = 'block';
+            progressFill.style.width = `${percent}%`;
+            progressPercent.textContent = `${Math.round(percent)}%`;
+            progressLabel.textContent = label;
+        }
+
+        convertBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                openSettings();
+                return;
+            }
+
+            convertBtn.disabled = true;
+            convertBtn.innerHTML = 'Converting in Cloud... <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><style>.spinner_P7sC{transform-origin:center;animation:spinner_svv2 .75s infinite linear}@keyframes spinner_svv2{100%{transform:rotate(360deg)}}</style><path d="M10.14,1.16a11,11,0,0,0-9,8.92A1.59,1.59,0,0,0,2.46,12,1.52,1.52,0,0,0,4.11,10.7a8,8,0,0,1,6.66-6.61A1.42,1.42,0,0,0,12,2.69h0A1.57,1.57,0,0,0,10.14,1.16Z" class="spinner_P7sC" fill="white"/></svg>';
+            updateProgress(10, 'Uploading securely to ConvertAPI...');
+            statusMsg.style.display = 'none';
+
+            try {
+                // Prepare FormData for ConvertAPI
+                const formData = new FormData();
+                formData.append('File', selectedFile);
+
+                // Send POST request
+                const response = await fetch(`https://v2.convertapi.com/convert/pdf/to/pptx?Secret=${apiKey}&StoreFile=true`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                updateProgress(60, 'Processing editable objects...');
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.Message || 'Conversion request failed.');
+                }
+
+                // Get Download URL
+                updateProgress(85, 'Downloading final PPTX...');
+                const fileUrl = data.Files[0].Url;
+
+                const dlResponse = await fetch(fileUrl);
+                if (!dlResponse.ok) throw new Error("Failed to download generated file.");
+                const blob = await dlResponse.blob();
+
+                const outName = selectedFile.name.replace('.pdf', '') + '_editable.pptx';
+
+                // Explicitly use FileSaver.js to ensure the filename is preserved over file://
+                saveAs(blob, outName);
+
+                // Polish UI
+                updateProgress(100, 'Complete!');
+                statusMsg.style.display = 'block';
+
+            } catch (error) {
+                console.error("Conversion error:", error);
+
+                // Handle unauthorized/invalid token
+                if (error.message.includes('Unauthorized') || error.message.includes('Secret')) {
+                    alert("Authentication failed. Please check your ConvertAPI Secret in settings.");
+                    openSettings();
+                } else {
+                    alert("An error occurred during conversion: " + error.message);
+                }
+
+                updateProgress(0, 'Error occurred.');
+            } finally {
+                convertBtn.innerHTML = 'Convert Another File';
+                convertBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>
